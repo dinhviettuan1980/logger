@@ -1,0 +1,37 @@
+# Chạy Logger + Postgres trên một máy:  docker compose up -d   → http://localhost:8060
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: logger
+      POSTGRES_PASSWORD: logger
+      POSTGRES_DB: logger
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U logger"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  logger:
+    build: { context: ., dockerfile: server/Dockerfile }
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgres://logger:logger@db:5432/logger
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8060}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+      # Đường dẫn SDK trên máy host (dùng cho đoạn cấu hình mẫu, không phải trong container).
+      SDK_DIR: ${SDK_DIR:-${PWD}/sdks}
+      # Quét repo: thư mục home của host được gắn chỉ-đọc vào cùng đường dẫn.
+      SCAN_ROOTS: ${SCAN_ROOTS:-${HOME}}
+      GITHUB_OWNER: ${GITHUB_OWNER:-dinhviettuan1980}
+    volumes:
+      - ${SCAN_ROOTS:-${HOME}}:${SCAN_ROOTS:-${HOME}}:ro
+    ports:
+      - "127.0.0.1:8060:8060"
+    restart: unless-stopped
+
+volumes:
+  pgdata:

@@ -1,0 +1,20 @@
+{
+  "name": "logger-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Logger: nhận, lưu và xem log tập trung cho các service nội bộ",
+  "main": "src/index.js",
+  "bin": { "logger-cli": "bin/logger-cli.js" },
+  "scripts": {
+    "start": "node src/index.js",
+    "migrate": "node src/migrate.js",
+    "test": "node --test test/"
+  },
+  "engines": { "node": ">=18.17" },
+  "dependencies": {
+    "@fastify/static": "^7.0.4",
+    "fastify": "^4.28.1",
+    "pg": "^8.13.1"
+  }
+}

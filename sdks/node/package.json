@@ -1,0 +1,10 @@
+{
+  "name": "tdv-logger",
+  "version": "0.1.0",
+  "description": "SDK Node.js cho Logger: bắt console/pino/Nest/stdout và gửi về Logger, không cần sửa code",
+  "main": "index.js",
+  "files": ["index.js", "register.js", "src/"],
+  "engines": { "node": ">=18.17" },
+  "license": "MIT",
+  "scripts": { "test": "node --test test/" }
+}
