@@ -39,6 +39,15 @@ Giao diện qua SSO: chạy một lần `sudo bash ~/logger/deploy/nginx-install
 
 Bật SDK cho một app pm2 mà không đổi biến môi trường của nó:
 `pm2 restart <app> --node-args="--require /home/pc1/logger/sdks/node/register.js" && pm2 save`.
+App Python trong venv (deploy chạy `pm2 restart --update-env` nên không dựa vào PYTHONPATH của pm2): ghi khóa vào file
+riêng `logger-cli install <id> --dotenv ~/logger-env/<id>.env`, rồi tạo `<venv>/lib/python3.X/site-packages/zz_tdv_logger.pth`:
+
+```
+/home/pc1/logger/sdks/python
+import os; os.environ.setdefault('LOGGER_ENV_FILE', '/home/pc1/logger-env/<id>.env'); import tdv_logger; tdv_logger.install()
+```
+
+Python chạy dòng `import` trong file `.pth` mỗi khi khởi động venv đó. Gỡ: xóa file `.pth` rồi `pm2 restart <app>`.
 
 ## Bật log cho một service
 
