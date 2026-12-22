@@ -37,9 +37,10 @@ export function originUrl(repoDir) {
   return m ? m[1] : null;
 }
 
-/** "git@github.com:owner/name.git" | "https://github.com/owner/name(.git)" → { owner, name } */
+/** "git@github.com:owner/name.git" | "https://github.com/owner/name(.git)" | "git@github-alias:owner/name.git" → { owner, name } */
 export function parseGithub(url) {
-  const m = url && url.match(/github\.com[:/]([^/]+)\/([^/]+?)(?:\.git)?\/?$/i);
+  // Chấp nhận cả host alias SSH kiểu "git@github-kinhdichapi:owner/name.git" (khai báo trong ~/.ssh/config).
+  const m = url && url.match(/github(?:\.com|-[\w.-]+)?[:/]([^/:]+)\/([^/]+?)(?:\.git)?\/?$/i);
   return m ? { owner: m[1], name: m[2] } : null;
 }
 

@@ -8,6 +8,8 @@ import { scan, parseGithub } from '../src/scanner.js';
 test('parseGithub: https và ssh', () => {
   assert.deepEqual(parseGithub('git@github.com:dinhviettuan1980/xsmbapi.git'), { owner: 'dinhviettuan1980', name: 'xsmbapi' });
   assert.deepEqual(parseGithub('https://github.com/dinhviettuan1980/KinhDich.git'), { owner: 'dinhviettuan1980', name: 'KinhDich' });
+  assert.deepEqual(parseGithub('git@github-kinhdichapi:dinhviettuan1980/kinhdichapi.git'), { owner: 'dinhviettuan1980', name: 'kinhdichapi' });
+  assert.equal(parseGithub('https://gitlab.com/a/b.git'), null);
 });
 
 test('tìm backend Node/Python trong repo của đúng chủ, bỏ frontend và repo người khác', () => {
