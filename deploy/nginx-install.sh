@@ -6,7 +6,11 @@ SITE=${SITE:-/etc/nginx/sites-enabled/tuandv.id.vn}
 SNIP=/etc/nginx/snippets/logger.conf
 ANCHOR='include /etc/nginx/snippets/keycloak.conf;'
 here=$(cd "$(dirname "$0")" && pwd)
-cp "$SITE" "$SITE.bak-logger-$(date +%Y%m%d%H%M%S)"
+# Sao lưu NGOÀI sites-enabled (nginx nạp mọi file trong đó → trùng server_name).
+BACKUP_DIR=${BACKUP_DIR:-/root/nginx-backups}
+mkdir -p "$BACKUP_DIR"
+BACKUP="$BACKUP_DIR/$(basename "$SITE").bak-logger-$(date +%Y%m%d%H%M%S)"
+cp "$SITE" "$BACKUP"
 install -m 644 "$here/nginx-logger.conf" "$SNIP"
 if ! grep -q 'snippets/logger.conf' "$SITE"; then
   grep -q "$ANCHOR" "$SITE" || { echo "Không thấy dòng '$ANCHOR' trong $SITE"; exit 1; }
@@ -16,8 +20,7 @@ if nginx -t; then
   systemctl reload nginx
   echo "Xong: https://tuandv.id.vn/logger/"
 else
-  latest=$(ls -t "$SITE".bak-logger-* | head -1)
-  cp "$latest" "$SITE"
+  cp "$BACKUP" "$SITE"
   echo "nginx -t lỗi — đã khôi phục $SITE"
   exit 1
 fi
