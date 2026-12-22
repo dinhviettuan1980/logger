@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cơ chế bắt log theo từng ngôn ngữ</title>
+<meta name="claude:search" content="Sơ đồ cơ chế SDK Logger bắt log không sửa code ở từng ngôn ngữ: Node (--require, thay process.stdout.write), Python (.pth/sitecustomize, thay Logger.callHandlers), Java (-javaagent, gắn appender), Go (tiến trình bọc đọc stdout). Điểm cắm, điểm nghẽn, và hợp đồng chung gửi về Logger.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a2540;--ink:#ffffff;--mute:#b9c9dc;--sky:#8fd3ff;--pink:#ff5c8a;--line:#1f4269;--panel:#0f2f52}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.band+.band{border-top:1px solid var(--line)}
+h1{font-weight:300;font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 14px}
+h2{font-weight:300;font-size:clamp(26px,3.4vw,38px);line-height:1.1;margin:0 0 10px}
+h3{font-weight:600;font-size:18px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:70ch;color:var(--mute)}
+b{color:var(--ink)}
+.pk{color:var(--pink)}
+.figs{display:flex;flex-wrap:wrap;gap:12px 40px;margin:18px 0 6px}
+.figs div{font-size:14px;color:var(--mute)}
+.figs b{display:block;font-weight:300;font-size:40px;line-height:1.1;color:var(--sky)}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+figure{margin:22px 0 0}
+figcaption{font-size:14px;color:var(--mute);margin-top:10px;max-width:80ch}
+svg{display:block;color:var(--ink);font-variant-ligatures:none}
+svg.main{min-width:860px;width:100%;height:auto}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px;margin-top:20px}
+.card{background:var(--panel);border-radius:10px;padding:18px}
+.tag{display:inline-block;font-size:13px;padding:2px 9px;border-radius:20px;border:1px solid var(--sky);color:var(--sky);margin-bottom:8px}
+.tag.pk{border-color:var(--pink);color:var(--pink)}
+ul{margin:10px 0 0;padding-left:18px;color:var(--mute);font-size:15px}
+li{margin:4px 0}
+li b{font-weight:600}
+code{white-space:nowrap;font-variant-ligatures:none;font-family:ui-monospace,Menlo,monospace;font-size:14px;color:var(--sky);overflow-wrap:anywhere}
+pre{background:#071a2e;border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:13.5px;color:var(--sky);margin:10px 0 0}
+
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:14px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:13px}
+td{color:var(--mute)} td b{color:var(--ink)}
+.lang{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.lang .tag{margin:0}
+</style>
+</head>
+<body>
+
+<section class="band">
+  <div class="in">
+    <h1>Mỗi ngôn ngữ một cái móc,<br>cùng một đường về Logger</h1>
+    <p>SDK không cần app sửa code vì nó làm hai việc, ở mỗi ngôn ngữ một cách:
+      <b>cắm vào trước khi app chạy</b> (điểm cắm), rồi <b>thay cái hàm mà mọi dòng log đều phải đi qua</b> (điểm nghẽn).
+      Hàm cũ vẫn được gọi, nên log vẫn ra chỗ cũ; SDK chỉ giữ thêm một bản sao.
+      Sau đó cả bốn SDK làm giống hệt nhau: gom thành lô, gửi một kiểu JSON về Logger.</p>
+    <figure>
+      <div class="scroll"><svg class="main" viewBox="0 0 1080 380" role="img"
+        aria-label="Bốn ngôn ngữ, mỗi ngôn ngữ một điểm cắm và một điểm nghẽn khác nhau: Node dùng --require và thay process.stdout.write; Python dùng file .pth và thay Logger.callHandlers; Java dùng -javaagent và gắn thêm appender; Go không có điểm cắm nên dùng tiến trình bọc đọc stdout. Cả bốn cùng đổ về một hợp đồng chung rồi tới Logger.">
+        <defs><marker id="oa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8fd3ff"/></marker></defs>
+        <g font-size="13" fill="currentColor">
+          <g id="ov"></g>
+          <rect x="250" y="222" width="580" height="62" rx="8" fill="#0f2f52" stroke="#8fd3ff"/>
+          <text x="540" y="247" text-anchor="middle" font-weight="600">Hợp đồng chung (CONTRACT.md)</text>
+          <text x="540" y="268" text-anchor="middle" fill="#b9c9dc" font-size="12">biến LOGGER_* · cùng dạng bản ghi · gom lô · thử lại · ghi tạm ra đĩa</text>
+          <rect x="415" y="318" width="250" height="50" rx="8" fill="#0f2f52" stroke="#8fd3ff"/>
+          <text x="540" y="340" text-anchor="middle" font-weight="600">Logger</text>
+          <text x="540" y="358" text-anchor="middle" fill="#b9c9dc" font-size="12">không cần biết bên gửi là ngôn ngữ gì</text>
+          <line x1="540" y1="284" x2="540" y2="315" stroke="#8fd3ff" stroke-width="1.6" marker-end="url(#oa)"/>
+          <text x="550" y="305" fill="#b9c9dc" font-size="12">POST /api/v1/logs + khóa</text>
+        </g>
+      </svg></div>
+      <figcaption>Hàng trên là phần riêng của từng ngôn ngữ, hàng dưới là phần chung. Node và Python đang chạy trên VPS; Java và Go là thiết kế, chưa làm.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band">
+  <div class="in">
+    <h2>Đọc một sơ đồ ngôn ngữ như thế nào</h2>
+    <p>Mỗi sơ đồ bên dưới là bên trong một tiến trình. Dòng log đi từ trái sang phải: code của app gọi thư viện log, thư viện ghi qua điểm nghẽn.
+      Ô <span class="pk">hồng</span> là chỗ SDK đã thay hàm. Từ đó log tách đôi: một nhánh <b>đi tiếp như cũ</b> xuống dưới (chế độ tee; chế độ exclusive thì bỏ nhánh này),
+      một nhánh sang SDK rồi về Logger. Khung nét đứt là ranh giới tiến trình.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="in">
+    <div class="lang"><h2>Node</h2><span class="tag">đang chạy</span></div>
+    <p>Trong JavaScript, hàm là một giá trị gán đè được. <code>register.js</code> được nạp bằng <code>--require</code> nên chạy trước dòng đầu tiên của app.
+      Nó giữ lại <code>process.stdout.write</code> gốc rồi thay bằng hàm của mình. pino, winston, Nest hay <code>console.log</code> cuối cùng đều ghi ra stdout,
+      nên đều bị bắt. pino ghi thẳng bằng <code>fs.write</code> vào fd 1, nên chỗ đó cũng được thay.</p>
+    <figure><div class="scroll"><svg class="main lane" data-lang="node" role="img"
+      aria-label="Node: node --require register.js thay process.stdout.write, fs.write trên fd 1 và 2, và console trước khi app chạy. Log của pino, winston, Nest đi qua đó, tách thành một nhánh ra terminal như cũ và một nhánh SDK phân tích lại chữ thành bản ghi rồi gửi về Logger."></svg></div>
+      <figcaption>Ở tầng này SDK chỉ thấy <b>chữ</b>, nên phải tự đọc lại: dòng JSON của pino, định dạng của Nest, hay chữ thường. Riêng <code>console.*</code> thì SDK lấy được cả đối tượng Error thật. Lỗi làm sập app được bắt qua <code>uncaughtExceptionMonitor</code>.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band">
+  <div class="in">
+    <div class="lang"><h2>Python</h2><span class="tag">đang chạy</span></div>
+    <p>Khi khởi động, Python tự import mọi file <code>.pth</code> trong site-packages và module <code>sitecustomize</code> nếu tìm thấy. SDK đặt một dòng ở đó.
+      Mọi <code>logger.info(...)</code>, dù app cấu hình handler gì, đều đi qua <code>Logger.callHandlers</code>. SDK thay hàm này trên <b>class</b>,
+      nên mọi logger, tạo trước hay sau, đều đi qua nó.</p>
+    <figure><div class="scroll"><svg class="main lane" data-lang="py" role="img"
+      aria-label="Python: file .pth hoặc sitecustomize được Python tự import khi khởi động, thay Logger.callHandlers trên class. Mọi logger của app, uvicorn, FastAPI đi qua đó; handler của app vẫn chạy như cũ, còn SDK nhận LogRecord có sẵn level, module, dòng và exception rồi gửi về Logger."></svg></div>
+      <figcaption>Ở đây SDK nhận <b>LogRecord</b>, có sẵn level, tên module, số dòng, exception; không phải đọc lại chữ. App hay gọi <code>basicConfig</code> hoặc <code>dictConfig</code> đặt lại level, nên SDK bọc thêm các hàm đó. Lỗi làm sập app được bắt qua <code>sys.excepthook</code> và <code>threading.excepthook</code>.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band">
+  <div class="in">
+    <div class="lang"><h2>Java</h2><span class="tag pk">thiết kế, chưa làm</span></div>
+    <p>JVM có sẵn cơ chế agent: <code>-javaagent:tdv-logger.jar</code> khiến JVM gọi <code>premain()</code> của SDK trước <code>main()</code> của app.
+      Không cần sửa bytecode: gần như mọi app Java log qua SLF4J xuống Logback hoặc Log4j2, nên SDK chỉ cần lấy root logger và <b>gắn thêm một appender</b>.</p>
+    <figure><div class="scroll"><svg class="main lane" data-lang="java" role="img"
+      aria-label="Java: -javaagent gọi premain trước main, gắn thêm một appender vào root logger của Logback hoặc Log4j2. Log của app qua SLF4J tới root logger, các appender cũ vẫn ghi console và file như cũ, appender của SDK nhận ILoggingEvent rồi gửi về Logger."></svg></div>
+      <figcaption>Đây là điểm nghẽn "sạch" nhất: không thay hàm nào, chỉ thêm một bên nhận theo đúng cách thư viện log cho phép. SDK nhận sự kiện có cấu trúc, kèm stacktrace. Lỗi sập lấy qua <code>Thread.setDefaultUncaughtExceptionHandler</code>.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band">
+  <div class="in">
+    <div class="lang"><h2>Go</h2><span class="tag pk">thiết kế, chưa làm</span></div>
+    <p>Go biên dịch ra một file chạy tĩnh, không có cách nào chen code vào trước <code>main</code> hay thay hàm lúc đang chạy.
+      Nên điểm nghẽn phải dời <b>ra ngoài tiến trình</b>: SDK là một tiến trình bọc, khởi động app làm tiến trình con và đọc stdout/stderr của nó qua pipe.</p>
+    <figure><div class="scroll"><svg class="main lane" data-lang="go" role="img"
+      aria-label="Go: không có điểm cắm. Tiến trình bọc tdv-logger run khởi động app làm tiến trình con; log của app ra stdout và stderr, đi qua pipe sang tiến trình bọc, tiến trình bọc in lại ra terminal như cũ và phân tích chữ rồi gửi về Logger."></svg></div>
+      <figcaption>Giống Node, SDK chỉ thấy chữ, nhưng đứng ở mức hệ điều hành. Nếu chấp nhận sửa <b>một dòng</b> code thì có đường tốt hơn: <code>slog.SetDefault(tdvlogger.Handler())</code> để nhận bản ghi có cấu trúc.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band">
+  <div class="in">
+    <h2>Móc càng sâu, dữ liệu càng giàu</h2>
+    <p>Điểm nghẽn nằm ở đâu quyết định SDK nhận được gì. Móc vào thư viện log thì có bản ghi đầy đủ; móc vào stdout thì chỉ có chữ, phải đoán lại.</p>
+    <div class="scroll"><table>
+      <tr><th>Ngôn ngữ</th><th>Điểm cắm</th><th>Điểm nghẽn</th><th>SDK nhận được</th><th>Bắt lỗi sập</th></tr>
+      <tr><td><b>Node</b></td><td><code>--require register.js</code></td><td>stdout.write, fs.write fd 1/2, console.*</td><td>chữ (đọc lại JSON pino, Nest)</td><td>uncaughtExceptionMonitor</td></tr>
+      <tr><td><b>Python</b></td><td><code>.pth</code> / <code>sitecustomize</code></td><td>Logger.callHandlers</td><td>LogRecord có cấu trúc</td><td>sys / threading.excepthook</td></tr>
+      <tr><td><b>Java</b></td><td><code>-javaagent</code> → premain()</td><td>appender trên root logger</td><td>ILoggingEvent có cấu trúc</td><td>DefaultUncaughtExceptionHandler</td></tr>
+      <tr><td><b>Go</b></td><td>không có → tiến trình bọc</td><td>pipe stdout/stderr</td><td>chữ</td><td>đọc panic trên stderr</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<script>
+{
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const SKY = '#8fd3ff', PINK = '#ff5c8a', LINE = '#1f4269', PANEL = '#0f2f52', MUTE = '#b9c9dc';
+
+// tổng quan
+const ov = [
+  ['Node', '--require register.js', 'process.stdout.write'],
+  ['Python', 'file .pth / sitecustomize', 'Logger.callHandlers'],
+  ['Java', '-javaagent → premain()', 'thêm appender vào root'],
+  ['Go', 'không có → tiến trình bọc', 'pipe stdout/stderr'],
+];
+document.getElementById('ov').innerHTML = ov.map(([n, hook, choke], i) => {
+  const x = 15 + i * 265, cx = x + 120, done = i < 2;
+  return `<rect x="${x}" y="15" width="240" height="120" rx="8" fill="${PANEL}" stroke="${done ? SKY : PINK}" ${done ? '' : 'stroke-dasharray="5 4"'}/>
+    <text x="${x + 16}" y="42" font-size="16" font-weight="600">${esc(n)}</text>
+    <text x="${x + 224}" y="42" font-size="11.5" text-anchor="end" fill="${done ? SKY : PINK}">${done ? 'đang chạy' : 'chưa làm'}</text>
+    <text x="${x + 16}" y="72" font-size="11.5" fill="${MUTE}">cắm vào</text>
+    <text x="${x + 16}" y="89" font-size="13">${esc(hook)}</text>
+    <text x="${x + 16}" y="111" font-size="11.5" fill="${MUTE}">chặn ở</text>
+    <text x="${x + 16}" y="128" font-size="13" fill="${PINK}">${esc(choke)}</text>
+    <path d="M${cx} 135 C ${cx} 180, 540 180, ${300 + i * 160} 219" fill="none" stroke="${SKY}" stroke-width="1.6" marker-end="url(#oa)"/>`;
+}).join('');
+
+// từng ngôn ngữ
+const L = {
+  node: { proc: 'Tiến trình Node', hook: ['node --require register.js', 'NODE_OPTIONS / pm2 node-args'],
+    app: ['code của app', 'console.log · logger.info'], lib: ['pino · winston · Nest', 'thư viện log'],
+    choke: ['process.stdout.write', 'fs.write fd 1/2 · console.*'], out: ['terminal / pm2 log', 'như cũ'],
+    sdk: ['SDK: đọc lại chữ', 'JSON pino · Nest · chữ thường'] },
+  py: { proc: 'Tiến trình Python', hook: ['zz_tdv_logger.pth', 'Python tự import khi khởi động'],
+    app: ['code của app', 'logger.info(...)'], lib: ['logging (stdlib)', 'uvicorn · FastAPI · Flask'],
+    choke: ['Logger.callHandlers', 'thay trên class'], out: ['handler của app', 'chạy như cũ'],
+    sdk: ['SDK: nhận LogRecord', 'level · module · dòng · exc'] },
+  java: { proc: 'JVM', hook: ['-javaagent:tdv-logger.jar', 'premain() trước main()'],
+    app: ['code của app', 'log.info(...) qua SLF4J'], lib: ['Logback / Log4j2', 'Spring Boot: Logback'],
+    choke: ['root logger', 'gắn thêm 1 appender'], out: ['appender sẵn có', 'console · file như cũ'],
+    sdk: ['SDK appender', 'ILoggingEvent + stacktrace'] },
+  go: { proc: 'Tiến trình Go (con)', wrap: 'Tiến trình bọc', hook: ['tdv-logger run -- ./app', 'khởi động app làm tiến trình con'],
+    app: ['code của app', 'log.Println · slog'], lib: ['log · slog · zap', 'ghi ra stdout/stderr'],
+    choke: ['pipe stdout/stderr', 'đọc từ tiến trình con'], out: ['in lại ra terminal', 'như cũ'],
+    sdk: ['SDK: đọc lại chữ', 'JSON slog/zap · chữ thường'] },
+};
+const W = 165, H = 62, Y = 132, X = { app: 20, lib: 225, choke: 430, sdk: 655, lg: 880 };
+const box = (x, y, [t, s], col, dash) => `<rect x="${x}" y="${y}" width="${W}" height="${H}" rx="8" fill="${PANEL}" stroke="${col}" ${dash ? 'stroke-dasharray="5 4"' : ''}/>
+  <text x="${x + W / 2}" y="${y + 27}" text-anchor="middle" font-size="13" font-weight="600">${esc(t)}</text>
+  <text x="${x + W / 2}" y="${y + 46}" text-anchor="middle" font-size="11.5" fill="${MUTE}">${esc(s)}</text>`;
+const arrow = (x1, y1, x2, y2, col, label, lx, ly, anchor = 'middle') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="1.6" marker-end="url(#${col === PINK ? 'h' : 'a'})"/>` +
+  (label ? `<text x="${lx}" y="${ly}" text-anchor="${anchor}" font-size="11.5" fill="${MUTE}">${esc(label)}</text>` : '');
+for (const svg of document.querySelectorAll('svg.lane')) {
+  const d = L[svg.dataset.lang], go = !!d.wrap, mid = Y + H / 2;
+  svg.setAttribute('viewBox', '0 0 1080 320');
+  const p = [`<defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="${SKY}"/></marker>
+    <marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="${PINK}"/></marker></defs>`];
+  // ranh giới tiến trình
+  if (go) {
+    p.push(`<rect x="8" y="104" width="398" height="206" rx="10" fill="none" stroke="${LINE}" stroke-width="2" stroke-dasharray="6 5"/>`,
+      `<text x="20" y="300" font-size="12" fill="${MUTE}">${esc(d.proc)}</text>`,
+      `<rect x="412" y="104" width="420" height="206" rx="10" fill="none" stroke="${PINK}" stroke-width="1.4" stroke-dasharray="6 5"/>`,
+      `<text x="822" y="124" text-anchor="end" font-size="12" fill="${PINK}" dy="176">${esc(d.wrap)}</text>`);
+  } else {
+    p.push(`<rect x="8" y="104" width="824" height="206" rx="10" fill="none" stroke="${LINE}" stroke-width="2" stroke-dasharray="6 5"/>`,
+      `<text x="20" y="300" font-size="12" fill="${MUTE}">${esc(d.proc)}</text>`);
+  }
+  // điểm cắm
+  p.push(`<rect x="${X.choke - 10}" y="10" width="${W + 20}" height="56" rx="8" fill="none" stroke="${PINK}" stroke-dasharray="5 4"/>
+    <text x="${X.choke + W / 2}" y="33" text-anchor="middle" font-size="13" font-weight="600" fill="${PINK}">${esc(d.hook[0])}</text>
+    <text x="${X.choke + W / 2}" y="52" text-anchor="middle" font-size="11.5" fill="${MUTE}">${esc(d.hook[1])}</text>`,
+    `<text x="${X.choke - 22}" y="33" text-anchor="end" font-size="12" fill="${MUTE}">điểm cắm</text>`,
+    `<text x="${X.choke - 22}" y="50" text-anchor="end" font-size="12" fill="${MUTE}">(trước khi app chạy)</text>`,
+    arrow(X.choke + W / 2, 66, X.choke + W / 2, Y - 3, PINK, go ? 'khởi động app, nối pipe' : 'thay hàm', X.choke + W / 2 + 10, 100, 'start'));
+  if (go) p.push(`<path d="M${X.choke - 10} 60 C 250 80, 102 85, 102 ${Y - 3}" fill="none" stroke="${PINK}" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#h)"/>`);
+  // các ô
+  p.push(box(X.app, Y, d.app, SKY), box(X.lib, Y, d.lib, SKY), box(X.choke, Y, d.choke, PINK), box(X.sdk, Y, d.sdk, SKY),
+    box(X.choke, 240, d.out, LINE), box(X.lg, Y, ['Logger', 'POST /api/v1/logs'], SKY));
+  p.push(arrow(X.app + W, mid, X.lib - 3, mid, SKY, 'gọi', (X.app + W + X.lib) / 2, mid - 8),
+    arrow(X.lib + W, mid, X.choke - 3, mid, SKY, go ? 'stdout' : 'ghi', (X.lib + W + X.choke) / 2, mid - 8),
+    arrow(X.choke + W, mid, X.sdk - 3, mid, PINK, 'bản sao', (X.choke + W + X.sdk) / 2, mid - 8),
+    arrow(X.choke + W / 2, Y + H, X.choke + W / 2, 237, SKY, 'đi tiếp (tee)', X.choke + W / 2 + 10, Y + H + 26, 'start'),
+    arrow(X.sdk + W, mid, X.lg - 3, mid, SKY, 'lô JSON', 858, mid - 8),
+    `<text x="858" y="${mid + 20}" text-anchor="middle" font-size="11.5" fill="${MUTE}">+ khóa</text>`);
+  svg.innerHTML = '<g fill="currentColor">' + p.join('') + '</g>';
+}
+}
+</script>
+</body>
+</html>
