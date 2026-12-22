@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng ký gửi log</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./public.css">
+</head>
+<body class="pub">
+  <main class="pubmain">
+    <h1>Đăng ký gửi log về Logger</h1>
+    <p class="muted">Điền thông tin service muốn gửi log. Sau khi quản trị Logger duyệt, trang theo dõi sẽ có đủ cấu hình,
+      SDK và hướng dẫn cho đúng loại service của bạn.</p>
+    <form id="f" novalidate>
+      <fieldset>
+        <legend>Bên đăng ký</legend>
+        <label>Đơn vị / nhóm *<input id="org" name="org" required maxlength="120" placeholder="Ví dụ: Phòng CNTT"></label>
+        <label>Người phụ trách *<input id="contact" name="contact" required maxlength="120"></label>
+        <label>Liên lạc<input id="contact_info" name="contact_info" maxlength="200" placeholder="email, số điện thoại hoặc kênh chat"></label>
+      </fieldset>
+      <fieldset>
+        <legend>Service</legend>
+        <label>Tên service *<input id="service_name" name="service_name" required maxlength="80" placeholder="Ví dụ: order-api"></label>
+        <label>Mô tả ngắn<textarea id="description" name="description" rows="2" maxlength="1000"></textarea></label>
+        <div class="grid2">
+          <label>Ngôn ngữ *<select id="language" name="language" required>
+            <option value="">— chọn —</option><option value="node">Node.js</option><option value="python">Python</option>
+            <option value="java">Java</option><option value="go">Go</option><option value="other">Khác</option></select></label>
+          <label>Framework<select id="framework" name="framework"></select></label>
+          <label>Thư viện log đang dùng<select id="logging_lib" name="logging_lib"></select></label>
+          <label>Máy chạy service<input id="host" name="host" maxlength="120" placeholder="tên máy hoặc IP"></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Gửi log thế nào</legend>
+        <div class="grid2">
+          <label>Môi trường<select id="environment" name="environment">
+            <option value="production">production</option><option value="staging">staging</option><option value="development">development</option></select></label>
+          <label>Mức tối thiểu gửi về<select id="level" name="level">
+            <option value="debug">debug</option><option value="info" selected>info</option><option value="warn">warn</option><option value="error">error</option></select></label>
+          <label>Chế độ<select id="mode" name="mode">
+            <option value="tee">Song song: giữ output cũ, gửi thêm về Logger</option><option value="exclusive">Chỉ gửi về Logger</option></select></label>
+          <label>Ước lượng số dòng log mỗi ngày<input id="volume_per_day" name="volume_per_day" inputmode="numeric" maxlength="32" placeholder="Ví dụ: 50000"></label>
+        </div>
+      </fieldset>
+      <div id="err" class="err hidden"></div>
+      <button class="primary big" id="submit" type="submit">Gửi đăng ký</button>
+    </form>
+  </main>
+  <script src="./register.js" type="module"></script>
+</body>
+</html>

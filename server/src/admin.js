@@ -4,6 +4,7 @@ import { config } from './config.js';
 import { scan } from './scanner.js';
 import { createKey, revokeKey, invalidateKeyCache } from './keys.js';
 import { buildSnippet } from './snippet.js';
+import { approve, stashNewKey } from './registrations.js';
 import { LEVELS } from './normalize.js';
 
 const SERVICE_FIELDS = ['name', 'repo', 'path', 'language', 'framework', 'logging_lib', 'supported'];
@@ -120,6 +121,10 @@ export default async function adminRoutes(app) {
     const s = await getService(req.params.id);
     const enabled = req.body?.enabled;
     if (typeof enabled !== 'boolean') throw httpError(400, 'Cần { enabled: true|false }');
+    if (enabled && s.request_status && s.request_status !== 'approved') {
+      await approve(s); // gạt Bật một yêu cầu = duyệt nó
+      return { ...(await getService(s.id)), newKey: null };
+    }
     await q('UPDATE services SET enabled=$2, updated_at=now() WHERE id=$1', [s.id, enabled]);
     invalidateKeyCache();
     await audit(enabled ? 'service.enable' : 'service.disable', s.id);
@@ -140,9 +145,25 @@ export default async function adminRoutes(app) {
     return { ok: true };
   });
 
+  // Xét yêu cầu đăng ký: duyệt (= bật + cấp khóa), yêu cầu sửa, hoặc từ chối.
+  app.post('/admin/api/services/:id/review', async (req) => {
+    const s = await getService(req.params.id);
+    const { action, note } = req.body || {};
+    if (!s.request_status) throw httpError(400, 'Service này không đến từ form đăng ký');
+    if (action === 'approve') await approve(s, note);
+    else if (action === 'changes' || action === 'reject') {
+      await q('UPDATE services SET request_status=$2, enabled=false, review_note=$3, reviewed_at=now(), updated_at=now() WHERE id=$1',
+        [s.id, action === 'reject' ? 'rejected' : 'changes', note || null]);
+      invalidateKeyCache();
+      await audit(`request.${action}`, s.id, { note });
+    } else throw httpError(400, 'action: approve | changes | reject');
+    return getService(s.id);
+  });
+
   app.post('/admin/api/services/:id/keys', async (req) => {
     const s = await getService(req.params.id);
-    const key = await createKey(s.id);
+    // Service đăng ký qua form: khóa mới cũng hiện (một lần) trên trang theo dõi của bên kia.
+    const key = s.track_hash ? await stashNewKey(s.id) : await createKey(s.id);
     return { newKey: key, snippet: buildSnippet(s, key.key) };
   });
 

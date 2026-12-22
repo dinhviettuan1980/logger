@@ -5,6 +5,7 @@ import { config, SERVER_DIR } from './config.js';
 import { migrate, pool } from './db.js';
 import ingestRoutes from './ingest.js';
 import adminRoutes from './admin.js';
+import registrationRoutes from './registrations.js';
 import { scheduleRetention } from './retention.js';
 
 const app = Fastify({ logger: { level: process.env.LOG_LEVEL || 'info' }, trustProxy: true, bodyLimit: config.bodyLimitBytes });
@@ -17,6 +18,7 @@ app.setErrorHandler((err, req, reply) => {
 
 await app.register(ingestRoutes);
 await app.register(adminRoutes);
+await app.register(registrationRoutes);
 await app.register(fastifyStatic, { root: path.join(SERVER_DIR, 'public'), prefix: '/' });
 
 const loopback = ['127.0.0.1', 'localhost', '::1'].includes(config.host);

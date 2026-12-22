@@ -43,20 +43,55 @@ pre{background:#071a2e;border-radius:8px;padding:12px 14px;overflow-x:auto;font-
 
 <section class="band">
   <div class="in">
-    <h1>Bên khác xin đẩy log: điền form,<br>anh duyệt, họ chạy là xong</h1>
-    <p>Một đơn vị khác (cùng mạng) muốn đẩy log của một service về Logger của anh.
-      Họ <b>điền form</b> trên trang đăng ký của Logger. Anh <b>bấm duyệt</b>.
-      Logger <b>tự tạo khóa và gói tích hợp</b>: file cấu hình đã điền sẵn, SDK và hướng dẫn cho đúng loại service họ khai.
-      Họ mở lại link theo dõi để lấy gói, thêm một dòng vào lệnh chạy, khởi động lại, và log chạy về.</p>
+    <h1>Một đường duy nhất cho mọi service:<br>điền form, được duyệt, nhận gói</h1>
+    <p>Service của anh cũng đi đúng con đường của một đơn vị bên ngoài. Bên vận hành service <b>điền form đăng ký</b>,
+      Logger lưu yêu cầu ở trạng thái <b>Chờ duyệt</b>. Anh <b>Duyệt</b> (hoặc trả về Cần sửa, hoặc Từ chối).
+      Logger cấp khóa và <b>gói tích hợp</b> ngay trên link theo dõi. Họ làm theo các bước trong gói rồi khởi động lại service.
+      Khi log đầu tiên về, link đó báo <b>Đã kết nối</b>.
+      Quét repo chỉ còn là công cụ phụ để anh thấy trước service nào của mình chưa đăng ký.</p>
+    <figure>
+      <div class="scroll"><svg class="main" viewBox="0 0 1080 230" role="img"
+        aria-label="Một đường: bên vận hành điền form, yêu cầu ở trạng thái Chờ duyệt, anh duyệt, Logger cấp khóa và gói, bên vận hành chạy theo gói, log về và link theo dõi báo Đã kết nối. Quét repo là nhánh phụ, chỉ gợi ý service nào cần đăng ký.">
+        <defs>
+          <marker id="ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8fd3ff"/></marker>
+          <marker id="ch" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff5c8a"/></marker>
+        </defs>
+        <g font-size="13" text-anchor="middle" fill="currentColor">
+          <rect x="10" y="30" width="155" height="70" rx="8" fill="#0f2f52" stroke="#8fd3ff"/>
+          <text x="87" y="60" font-weight="600">Bên vận hành</text><text x="87" y="80" fill="#b9c9dc" font-size="12">anh hay đơn vị khác</text>
+          <rect x="190" y="30" width="155" height="70" rx="8" fill="#0f2f52" stroke="#8fd3ff"/>
+          <text x="267" y="60" font-weight="600">Điền form</text><text x="267" y="80" fill="#b9c9dc" font-size="12">nhận link theo dõi</text>
+          <rect x="370" y="30" width="155" height="70" rx="8" fill="#0f2f52" stroke="#8fd3ff"/>
+          <text x="447" y="60" font-weight="600">Chờ duyệt</text><text x="447" y="80" fill="#b9c9dc" font-size="12">hiện ở trang admin</text>
+          <rect x="550" y="30" width="155" height="70" rx="8" fill="#0f2f52" stroke="#ff5c8a"/>
+          <text x="627" y="60" font-weight="600">Anh bấm Duyệt</text><text x="627" y="80" fill="#b9c9dc" font-size="12">hoặc Cần sửa / Từ chối</text>
+          <rect x="730" y="30" width="155" height="70" rx="8" fill="#0f2f52" stroke="#ff5c8a"/>
+          <text x="807" y="60" font-weight="600">Khóa + gói</text><text x="807" y="80" fill="#b9c9dc" font-size="12">hiện trên link theo dõi</text>
+          <rect x="910" y="30" width="160" height="70" rx="8" fill="#0f2f52" stroke="#8fd3ff"/>
+          <text x="990" y="60" font-weight="600">Chạy, log về</text><text x="990" y="80" fill="#b9c9dc" font-size="12">Đã kết nối</text>
+          <rect x="190" y="150" width="335" height="56" rx="8" fill="none" stroke="#1f4269" stroke-dasharray="5 4"/>
+          <text x="357" y="174" font-weight="600" fill="#b9c9dc">Phụ: quét repo của anh</text><text x="357" y="193" fill="#b9c9dc" font-size="12">gợi ý service nào chưa đăng ký, không thay form</text>
+        </g>
+        <g stroke-width="1.6" fill="none">
+          <line x1="165" y1="65" x2="187" y2="65" stroke="#8fd3ff" marker-end="url(#ca)"/>
+          <line x1="345" y1="65" x2="367" y2="65" stroke="#8fd3ff" marker-end="url(#ca)"/>
+          <line x1="525" y1="65" x2="547" y2="65" stroke="#ff5c8a" marker-end="url(#ch)"/>
+          <line x1="705" y1="65" x2="727" y2="65" stroke="#ff5c8a" marker-end="url(#ch)"/>
+          <line x1="885" y1="65" x2="907" y2="65" stroke="#8fd3ff" marker-end="url(#ca)"/>
+          <line x1="267" y1="150" x2="267" y2="103" stroke="#1f4269" stroke-dasharray="4 4" marker-end="url(#ca)"/>
+        </g>
+      </svg></div>
+      <figcaption>Viền hồng là phần anh quyết và Logger tự làm sau đó. Viền xanh là việc của bên vận hành. Nét đứt là công cụ phụ.</figcaption>
+    </figure>
     <div class="figs">
-      <div><b>1</b>form bên kia điền</div>
-      <div><b>1</b>nút anh bấm</div>
-      <div><b>1</b>dòng bên kia thêm vào lệnh chạy</div>
+      <div><b>1</b>đường cho mọi service: form</div>
+      <div><b>1</b>nút anh bấm: Duyệt</div>
+      <div><b>1</b>dòng thêm vào lệnh chạy service</div>
     </div>
     <figure>
       <div class="scroll"><svg class="main" id="seq" viewBox="0 0 1080 760" role="img"
-        aria-label="Sơ đồ tuần tự: bên kia điền form đăng ký, Logger lưu yêu cầu chờ duyệt, anh duyệt, Logger tạo khóa và gói tích hợp, bên kia mở link lấy gói, cấu hình service rồi khởi động lại, service gửi log kèm khóa, Logger lưu log và báo đã kết nối."></svg></div>
-      <figcaption>Màu hồng là những việc Logger làm tự động sau khi anh bấm duyệt. Nét đứt là thông tin Logger trả về. Không cần email: mọi thứ đi qua link theo dõi họ nhận lúc gửi form.</figcaption>
+        aria-label="Chi tiết: bên vận hành điền form đăng ký, Logger lưu yêu cầu chờ duyệt, anh duyệt, Logger tạo khóa và gói tích hợp, bên kia mở link lấy gói, cấu hình service rồi khởi động lại; service gửi log kèm khóa, Logger lưu log và báo đã kết nối."></svg></div>
+      <figcaption>Từng bước, giống nhau cho service của anh và của đơn vị khác. Màu hồng là việc Logger tự làm sau khi anh bấm Duyệt; nét đứt là thông tin Logger trả về.</figcaption>
     </figure>
   </div>
 </section>
@@ -68,13 +103,13 @@ pre{background:#071a2e;border-radius:8px;padding:12px 14px;overflow-x:auto;font-
     <div class="two">
       <div class="card">
         <span class="tag">Form đăng ký</span>
-        <h3>Bên kia điền</h3>
+        <h3>Bên vận hành điền</h3>
         <ul>
           <li><b>Đơn vị, người liên hệ</b>: để anh biết ai xin.</li>
           <li><b>Tên service</b>, mô tả ngắn.</li>
           <li><b>Ngôn ngữ và framework</b>: Node (Express, Fastify, Nest), Python (FastAPI, Flask), Java (Spring Boot).</li>
           <li><b>Thư viện log đang dùng</b>: console, pino, winston, logging, logback…</li>
-          <li><b>Môi trường</b>: dev, staging, production. Mỗi môi trường một khóa.</li>
+          <li><b>Môi trường</b>: dev, staging, production. Mỗi môi trường đăng ký một lần, có khóa riêng.</li>
           <li><b>Mức log muốn gửi</b> và <b>chế độ</b>: song song với output cũ, hoặc chỉ gửi về Logger.</li>
           <li><b>Ước lượng số dòng mỗi ngày</b>: anh dùng để đặt hạn mức.</li>
         </ul>
@@ -90,9 +125,9 @@ pre{background:#071a2e;border-radius:8px;padding:12px 14px;overflow-x:auto;font-
 <pre>LOGGER_URL=http://logger.noibo:8060
 LOGGER_API_KEY=lgk_…   (hiện một lần)
 LOGGER_SERVICE=order-api
-NODE_OPTIONS="--require ./tdv-logger/register.js"</pre>
+NODE_OPTIONS="--require $PWD/tdv-logger/node/register.js"</pre>
         <ul>
-          <li><b>Lệnh kiểm tra</b>: gửi một log thử. Trang theo dõi chuyển sang "Đã kết nối" khi Logger nhận được.</li>
+          <li><b>Khởi động lại service</b>: trang theo dõi chuyển sang "Đã kết nối" khi Logger nhận được dòng log đầu tiên.</li>
         </ul>
       </div>
     </div>
@@ -101,25 +136,24 @@ NODE_OPTIONS="--require ./tdv-logger/register.js"</pre>
 
 <section class="band">
   <div class="in">
-    <h2>Phần lõi đã chạy, còn thiếu phần đăng ký và gói</h2>
+    <h2>Đã làm xong đường form; còn lại là mở mạng</h2>
     <div class="two">
       <div class="card">
         <span class="tag">Đã có</span>
         <ul>
-          <li>Nhận log, xác định service <b>theo khóa</b>, bật/tắt từng service.</li>
-          <li>Tạo, xoay vòng, thu hồi khóa; Logger chỉ lưu hash.</li>
-          <li>SDK Node và Python không cần sửa code; tự gửi lại khi Logger mất kết nối.</li>
-          <li>Trang xem log, lọc, tìm, nhóm lỗi.</li>
+          <li>Trang <b>form đăng ký</b> và <b>link theo dõi</b> (mã chỉ nằm trong link, không lộ ra log của nginx).</li>
+          <li>Khối <b>Yêu cầu đăng ký</b> ở trang admin: Duyệt, Cần sửa (kèm ghi chú, họ sửa form rồi gửi lại), Từ chối.</li>
+          <li><b>Gói tích hợp</b> theo ngôn ngữ: lệnh tải SDK từ Logger, dòng .env, cách bật cho Node, Python, pm2; ngôn ngữ khác thì có ví dụ gọi HTTP.</li>
+          <li>Khóa chỉ hiện <b>một lần</b>; sau 7 ngày chưa lấy thì Logger xóa bản rõ.</li>
+          <li>Tự báo <b>Đã kết nối</b> khi có log đầu tiên.</li>
+          <li>Phần lõi: nhận log theo khóa, xoay vòng và thu hồi khóa, SDK Node/Python không sửa code, trang Log và Nhóm lỗi.</li>
         </ul>
       </div>
       <div class="card">
         <span class="tag pk">Cần làm</span>
         <ul>
-          <li>Trang <b>đăng ký công khai</b> (form) và link theo dõi cho từng yêu cầu.</li>
-          <li>Mục <b>Yêu cầu</b> trong trang admin: Duyệt, Từ chối, Cần sửa (kèm ghi chú).</li>
-          <li><b>Sinh gói tích hợp</b> theo ngôn ngữ và framework, cho tải SDK từ Logger.</li>
-          <li>Tự chuyển <b>"Đã kết nối"</b> khi có log đầu tiên.</li>
-          <li>Mở cổng nhận log cho mạng nội bộ (hiện Logger chỉ nghe ở 127.0.0.1).</li>
+          <li>Logger hiện chỉ nghe ở 127.0.0.1, và trang /logger/ nằm sau SSO. Muốn đơn vị khác trong mạng dùng được thì phải mở cổng nhận log, hoặc cho form và API nhận log đi qua mà không cần SSO.</li>
+          <li>Gói của service chạy trên máy khác cần LOGGER_URL là địa chỉ họ gọi tới được (đặt PUBLIC_URL).</li>
         </ul>
       </div>
     </div>
@@ -174,22 +208,22 @@ function seq(svg, actors, steps, o) {
 }
 
 seq(document.getElementById('seq'), [
-  { id: 'them', x: 115, label: 'Đơn vị bên kia', sub: 'người phụ trách' },
+  { id: 'them', x: 115, label: 'Bên vận hành', sub: 'của service' },
   { id: 'lg', x: 400, label: 'Logger', sub: 'form · duyệt · gói · nhận log' },
   { id: 'you', x: 700, label: 'Anh', sub: 'trang admin' },
   { id: 'svc', x: 975, label: 'Service bên kia', sub: 'app + SDK' },
 ], [
-  { phase: 'Đăng ký: bên kia điền form' },
+  { phase: 'Đăng ký' },
   { n: 1, f: 'them', t: 'lg', text: 'mở trang Đăng ký, điền form' },
   { n: 2, self: 'lg', text: 'lưu yêu cầu, trạng thái Chờ duyệt' },
   { f: 'lg', t: 'them', text: 'mã yêu cầu + link theo dõi', dash: 1 },
   { phase: 'Duyệt: việc duy nhất anh làm' },
-  { n: 3, f: 'lg', t: 'you', text: 'có yêu cầu mới (mục Yêu cầu)' },
-  { n: 4, f: 'you', t: 'lg', text: 'Duyệt  (hoặc Từ chối / Cần sửa)' },
+  { n: 3, f: 'lg', t: 'you', text: 'khối Yêu cầu đăng ký: Chờ duyệt' },
+  { n: 4, f: 'you', t: 'lg', text: 'Duyệt  (hoặc Cần sửa / Từ chối)' },
   { n: 5, self: 'lg', text: 'tạo service + khóa, sinh gói tích hợp', hl: 1 },
   { phase: 'Nhận gói và chạy' },
-  { n: 6, f: 'them', t: 'lg', text: 'mở lại link theo dõi' },
-  { f: 'lg', t: 'them', text: 'gói: cấu hình + khóa, SDK, hướng dẫn', dash: 1, hl: 1 },
+  { n: 6, f: 'them', t: 'lg', text: 'mở link theo dõi, bấm Hiện khóa (chỉ một lần)' },
+  { f: 'lg', t: 'them', text: 'gói: lệnh tải SDK, dòng .env, cách bật', dash: 1, hl: 1 },
   { n: 7, f: 'them', t: 'svc', text: 'đặt file cấu hình, thêm 1 dòng vào lệnh chạy, khởi động lại' },
   { n: 8, f: 'svc', t: 'lg', text: 'gửi log + khóa' },
   { n: 9, self: 'lg', text: 'khóa → service, đang bật → lưu log', hl: 1 },

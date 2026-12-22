@@ -1,5 +1,6 @@
 import { q } from './db.js';
 import { config } from './config.js';
+import { purgeStaleReveals } from './registrations.js';
 
 const BATCH = 5000;
 
@@ -24,6 +25,7 @@ export async function runRetention(log = console) {
     info: await deleteOlder(30, infoDays),
     all: await deleteOlder(100, allDays),
   };
+  await purgeStaleReveals();
   const n = removed.debug + removed.info + removed.all;
   if (n) log.info({ removed }, `retention: đã xóa ${n} bản ghi`);
   return removed;

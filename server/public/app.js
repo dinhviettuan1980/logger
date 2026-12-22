@@ -70,13 +70,19 @@ async function viewServices() {
   const v = $('#view');
   v.innerHTML = `
     <div class="bar">
-      <button class="primary" id="scan">Quét lại repo</button>
+      <button id="formlink" title="Gửi link này cho bên muốn đẩy log (kể cả chính mình)">Copy link form đăng ký</button>
+      <button id="scan">Quét lại repo</button>
       <span class="muted small" id="scaninfo"></span>
       <span class="grow"></span>
       <label class="small"><input type="checkbox" id="onlySupported" checked> Chỉ hiện service có SDK</label>
       <input id="filter" placeholder="Lọc theo tên/repo…">
     </div>
+    <div id="req"></div>
     <div id="svc"></div>`;
+  $('#formlink').onclick = () => {
+    const url = new URL('register.html', location.href.split('#')[0]).href;
+    navigator.clipboard.writeText(url).then(() => toast(`Đã copy: ${url}`), () => prompt('Link form đăng ký:', url));
+  };
   $('#scan').onclick = async () => {
     $('#scan').disabled = true;
     try {
@@ -100,7 +106,9 @@ async function loadServices() {
 function renderServices() {
   const only = $('#onlySupported')?.checked;
   const f = ($('#filter')?.value || '').toLowerCase();
-  const list = servicesCache.filter((s) => (!only || s.supported) && (!f || `${s.id} ${s.repo}`.toLowerCase().includes(f)));
+  renderRequests();
+  const list = servicesCache.filter((s) => !['pending', 'changes', 'rejected'].includes(s.request_status))
+    .filter((s) => (!only || s.supported) && (!f || `${s.id} ${s.repo} ${s.requester?.org || ''}`.toLowerCase().includes(f)));
   if (!list.length) {
     $('#svc').innerHTML = `<div class="empty">Chưa có service nào. Bấm “Quét lại repo”.</div>`;
     return;
@@ -113,8 +121,9 @@ function renderServices() {
           <input type="checkbox" data-toggle="${esc(s.id)}" ${s.enabled ? 'checked' : ''} ${s.supported || s.enabled ? '' : 'disabled'}><span></span></label></td>
         <td><b>${esc(s.name)}</b>
           ${s.missing ? '<span class="tag warn">không còn thấy</span>' : ''}${s.source === 'manual' ? '<span class="tag">thêm tay</span>' : ''}
-          <div class="muted small">${esc(s.repo || '')}${s.path ? ` · <span class="mono">${esc(s.path)}</span>` : ''}</div></td>
-        <td><span class="tag">${esc(s.language)}</span><span class="tag">${esc(s.framework)}</span><span class="tag">${esc(s.logging_lib)}</span>
+          ${s.request_status ? '<span class="tag">qua form</span>' : ''}
+          <div class="muted small">${s.requester ? `${esc(s.requester.org)} · ${esc(s.requester.contact)}` : esc(s.repo || '')}${s.path ? ` · <span class="mono">${esc(s.path)}</span>` : ''}</div></td>
+        <td><span class="tag">${esc(s.language)}</span><span class="tag">${esc(s.framework)}</span>${s.logging_lib ? `<span class="tag">${esc(s.logging_lib)}</span>` : ''}
           ${s.supported ? '' : '<div class="muted small">chưa có SDK</div>'}</td>
         <td class="small">${s.keys.length ? s.keys.map((k) => `<div><span class="mono">${esc(k.prefix)}…</span> <span class="muted">${k.last_used_at ? `dùng ${ago(k.last_used_at)}` : 'chưa dùng'}</span></div>`).join('') : '<span class="muted">—</span>'}</td>
         <td>${s.logs_24h}${s.errors_24h ? ` <span class="num-err">(${s.errors_24h} lỗi)</span>` : ''}</td>
@@ -136,6 +145,43 @@ function renderServices() {
   }
   for (const el of document.querySelectorAll('[data-config]')) el.onclick = () => showIntegration(el.dataset.config);
   for (const el of document.querySelectorAll('[data-logs]')) el.onclick = () => { location.hash = `#/logs?service=${encodeURIComponent(el.dataset.logs)}`; };
+}
+
+// Yêu cầu đăng ký qua form: Duyệt = bật + cấp khóa (bên kia lấy khóa ở trang theo dõi của họ).
+function renderRequests() {
+  const reqs = servicesCache.filter((s) => ['pending', 'changes'].includes(s.request_status));
+  if (!reqs.length) { $('#req').innerHTML = ''; return; }
+  $('#req').innerHTML = `<h3 class="sec">Yêu cầu đăng ký (${reqs.length})</h3><table style="margin-bottom:18px">
+    <thead><tr><th>Service</th><th>Bên đăng ký</th><th>Ngôn ngữ / framework / log</th><th>Gửi log</th><th>Gửi lúc</th><th></th></tr></thead>
+    <tbody>${reqs.map((s) => {
+      const r = s.request || {};
+      const q = s.requester || {};
+      return `<tr>
+        <td><b>${esc(s.name)}</b>${r.description ? `<div class="muted small">${esc(r.description)}</div>` : ''}${r.host ? `<div class="muted small">máy: ${esc(r.host)}</div>` : ''}</td>
+        <td>${esc(q.org)}<div class="muted small">${esc(q.contact)}${q.contact_info ? ` · ${esc(q.contact_info)}` : ''}</div></td>
+        <td><span class="tag">${esc(r.language)}</span>${r.framework ? `<span class="tag">${esc(r.framework)}</span>` : ''}${r.logging_lib ? `<span class="tag">${esc(r.logging_lib)}</span>` : ''}</td>
+        <td class="small">${esc(r.environment)} · ≥ ${esc(r.level)} · ${r.mode === 'exclusive' ? 'chỉ Logger' : 'song song'}${r.volume_per_day ? `<div class="muted">~${esc(r.volume_per_day)} dòng/ngày</div>` : ''}</td>
+        <td class="small">${ago(s.requested_at)}${s.request_status === 'changes' ? `<div class="tag warn">chờ bên kia sửa</div><div class="muted">${esc(s.review_note || '')}</div>` : ''}</td>
+        <td style="white-space:nowrap">
+          <button class="small primary" data-review="approve" data-id="${esc(s.id)}">Duyệt</button>
+          <button class="small" data-review="changes" data-id="${esc(s.id)}">Cần sửa</button>
+          <button class="small danger" data-review="reject" data-id="${esc(s.id)}">Từ chối</button></td></tr>`;
+    }).join('')}</tbody></table>`;
+  for (const b of document.querySelectorAll('[data-review]')) {
+    b.onclick = async () => {
+      const action = b.dataset.review;
+      let note = '';
+      if (action !== 'approve') {
+        note = prompt(action === 'changes' ? 'Cần bên kia sửa gì?' : 'Lý do từ chối (bên kia sẽ thấy):') ?? null;
+        if (note === null) return;
+      }
+      try {
+        await api(`services/${encodeURIComponent(b.dataset.id)}/review`, { method: 'POST', body: { action, note } });
+        toast(action === 'approve' ? 'Đã duyệt: khóa và hướng dẫn đã hiện trên trang theo dõi của bên kia' : 'Đã gửi phản hồi');
+        await loadServices();
+      } catch (e) { toast(e.message); }
+    };
+  }
 }
 
 async function showIntegration(id, newKey, snippet) {
