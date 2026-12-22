@@ -32,6 +32,14 @@ npm start                           # tự chạy migration
 # hoặc: pm2 start ../ecosystem.config.cjs && pm2 save
 ```
 
+**VPS tuandv.id.vn** (đang chạy): pm2 `logger-db` (Postgres 16 riêng, unix socket `~/logger-pg/run`) và
+`logger` (127.0.0.1:8060). Cập nhật: `cd ~/logger && git pull && pm2 restart logger`. Các bước dựng: `deploy/ecosystem.vps.cjs`.
+Giao diện qua SSO: chạy một lần `sudo bash ~/logger/deploy/nginx-install.sh` → `https://tuandv.id.vn/logger/`
+(ADMIN_TOKEN trong `~/logger/server/.env`). Trước khi có nginx: `ssh -L 8060:127.0.0.1:8060 pc1@<vps>` rồi mở http://localhost:8060.
+
+Bật SDK cho một app pm2 mà không đổi biến môi trường của nó:
+`pm2 restart <app> --node-args="--require /home/pc1/logger/sdks/node/register.js" && pm2 save`.
+
 ## Bật log cho một service
 
 1. Mở trang **Service** → **Quét lại repo** (hoặc `node server/bin/logger-cli.js scan`).

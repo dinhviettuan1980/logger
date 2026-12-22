@@ -203,7 +203,9 @@ function install(client, cfg) {
             const err = args.find((a) => a instanceof Error);
             const rest = err ? args.filter((a) => a !== err) : args;
             const message = rest.length ? util.format(...rest) : err ? `${err.name}: ${err.message}` : '';
-            sent = client.capture(withContext({ level: err && level === 'info' ? 'error' : level, message, logger: 'console', exception: exceptionFromError(err) }));
+            // Cảnh báo của chính Node ("(node:123) DeprecationWarning: …") đi qua console.error nhưng chỉ là warn.
+            const lvl = /^\(node:\d+\) \w*Warning:/.test(message) ? 'warn' : err && level === 'info' ? 'error' : level;
+            sent = client.capture(withContext({ level: lvl, message, logger: 'console', exception: exceptionFromError(err) }));
           } catch { /* bỏ qua */ }
         }
         if (exclusive && sent) return undefined;
